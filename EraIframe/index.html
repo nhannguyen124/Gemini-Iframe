@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MS VitaSync</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  </head>
+  <body>
+    <h1 class="center">THÔNG SỐ Y TẾ CỦA BẠN</h1>
+    <div id="input">
+      <textarea
+        rows="3"
+        cols="30"
+        placeholder="Nhập thông tin về huyết áp của bạn (mmHg)"
+      ></textarea>
+      <br />
+      <textarea
+        rows="3"
+        cols="30"
+        placeholder="Nhập thông tin về nhịp tim của bạn (bpm)"
+      ></textarea>
+      <br />
+      <textarea
+        rows="3"
+        cols="30"
+        placeholder="Nhập thông tin về SpO₂ (độ bão hoà oxy trong máu) của bạn (%)"
+      ></textarea>
+      <br />
+      <textarea
+        rows="3"
+        cols="30"
+        placeholder="Nhập thông tin về nhiệt độ cơ thể của bạn (°C)"
+      ></textarea>
+    </div>
+    <br />
+    <button onclick="sendToGemini()" id="button1">Gửi</button>
+    <br />
+    <br />
+    <button id="button2" onclick="exportPDF()">Xuất file PDF</button>
+
+    <div id="aiResult">
+      <h3>Kết quả phân tích:</h3>
+      <div id="responseBox" class="rp"></div>
+    </div>
+    <script>
+       window.onload = function () {
+          document.getElementById("button2").disabled = true;
+       };
+      function sendToGemini() {
+        const textareas = document.querySelectorAll("#input textarea");
+        const values = Array.from(textareas).map((el) => el.value.trim());
+
+        const prompt = `
+Dưới đây là các thông số y tế của một bệnh nhân:
+- Huyết áp: ${values[0]}
+- Nhịp tim: ${values[1]}
+- SpO₂: ${values[2]}
+- Nhiệt độ cơ thể: ${values[3]}
+
+Phân tích xem các thông số này có bình thường không, và đưa ra khuyến nghị nếu cần.
+    `;
+
+        fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ prompt: prompt }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            document.getElementById("responseBox").textContent = data.response;
+            document.getElementById("button2").disabled = false;
+          })
+          .catch((error) => {
+            console.error("Lỗi:", error);
+            document.getElementById("responseBox").innerText =
+              "Lỗi gửi yêu cầu đến AI Gemini.";
+          });
+      }
+      function exportPDF() {
+  const element = document.getElementById("aiResult");
+  if (!element || !element.innerText.trim()) {
+    alert("Chưa có dữ liệu để xuất PDF!");
+    return;
+  }
+  const opt = {
+    margin: 10,
+    filename: "ket-qua-benh-nhan.pdf",
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+  };
+  html2pdf().set(opt).from(element).save();
+}
+    </script>
+  </body>
+</html>

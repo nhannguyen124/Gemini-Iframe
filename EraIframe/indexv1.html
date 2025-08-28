@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Xuất PDF kết quả AI</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      #aiResult {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        max-width: 800px;
+        white-space: normal;
+      }
+      h2 {
+        text-align: center;
+        color: #1a1a1a;
+      }
+      p,
+      li {
+        line-height: 1.6;
+      }
+      .btn {
+        background: #00cc44;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="btn" onclick="exportPDF()">Xuất file PDF</button>
+
+    <div id="aiResult"></div>
+    <script>
+      const aiMarkdown=`
+      ## Kết quả phân tích
+
+      Các thông số y tế của bệnh nhân này phần lớn nằm trong phạm vi bình thường:
+
+      * **Huyết áp (130/65):** Huyết áp này nằm trong khoảng lý tưởng...
+      * **Nhịp tim (77):** Bình thường (60-100 nhịp/phút).
+      * **SpO₂ (99%):** Độ bão hòa oxy rất tốt.
+      * **Nhiệt độ (36°C):** Nhiệt độ bình thường.
+
+      **Khuyến nghị:**
+      - Theo dõi huyết áp định kỳ
+      - Khám sức khỏe tổng quát
+      - Duy trì lối sống lành mạnh
+
+    **Lưu ý:** Đây chỉ là phân tích, không thay thế tư vấn y tế.
+      `;
+    const aiHTML = marked.parse(aiMarkdown);
+    document.getElementById("aiResult").innerHTML = marked.parse(aiMarkdown);
+
+    
+      async function exportPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF("p", "pt", "a4");
+
+        const content = document.getElementById("aiResult");
+
+        await doc.html(content, {
+          callback: function (doc) {
+            doc.save("ket-qua-benh-nhan.pdf");
+          },
+          x: 20,
+          y: 20,
+          autoPaging: "text",
+          width: 560,
+          windowWidth: 800,
+          html2canvas: { scale: 2, useCORS:true, letterRendering: true},
+        });
+      }
+    </script>
+  </body>
+</html>
